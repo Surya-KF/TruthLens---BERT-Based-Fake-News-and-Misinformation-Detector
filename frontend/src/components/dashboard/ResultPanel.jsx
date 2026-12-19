@@ -1,307 +1,226 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  AlertCircle, 
-  CheckCircle, 
-  Target, 
-  Clock, 
-  Info, 
-  ChevronDown, 
-  Newspaper, 
-  ExternalLink,
+import {
+  CheckCircle2,
   ShieldAlert,
-  Fingerprint,
-  Activity,
-  Zap
+  Clock,
+  ChevronDown,
+  ExternalLink,
+  Newspaper,
+  Info,
 } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+
+const ResultGauge = ({ realPct, isFake }) => {
+  const radius = 38;
+  const circumference = Math.PI * radius;
+  const progress = Math.max(4, Math.min(100, realPct));
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  return (
+    <div className="relative flex flex-col items-center justify-center w-28 shrink-0">
+      <svg viewBox="0 0 100 58" className="w-28 h-16 overflow-visible" aria-hidden="true">
+        <path
+          d="M 12 50 A 38 38 0 0 1 88 50"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          strokeLinecap="round"
+          className="text-pro-card"
+        />
+        <motion.path
+          d="M 12 50 A 38 38 0 0 1 88 50"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className={isFake ? 'text-tech-rose' : 'text-tech-lime'}
+        />
+      </svg>
+      <div className="-mt-6 text-center">
+        <span className="text-2xl font-extrabold tracking-tight text-pro-text">
+          {realPct}%
+        </span>
+        <span className="block text-[11px] font-semibold text-pro-sub uppercase tracking-wider">
+          Real Score
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const ResultPanel = React.memo(({ result, analysisTime }) => {
-  const [expandedSections, setExpandedSections] = useState({
-    reasoning: true,
-    sources: true,
-  });
+  const [expandedSources, setExpandedSources] = useState(true);
 
   if (!result || !result.probabilities) return null;
 
-  // Calculate Shannon Entropy: H(X) = -sum(p * log2(p))
-  const calculateEntropy = () => {
-    const pReal = result.probabilities.real || 0.0001;
-    const pFake = result.probabilities.fake || 0.0001;
-    const entropy = -((pReal * Math.log2(pReal)) + (pFake * Math.log2(pFake)));
-    return Math.max(0, entropy).toFixed(3);
-  };
-
   const isFake = result.is_fake;
-  
-  // Midnight Pro Vibrant Colors
-  const RED = '#ff375f';
-  const GREEN = '#30d158';
-  const BLUE = '#0071e3';
-  const GRAY = '#86868b';
-
-  const chartData = [
-    { name: 'Fake', value: result.probabilities.fake * 100 },
-    { name: 'Real', value: result.probabilities.real * 100 }
-  ];
-
-  const statusColor = isFake ? 'text-[#ff375f]' : 'text-[#30d158]';
-  const statusBg = isFake ? 'bg-[#ff375f]/5' : 'bg-[#30d158]/5';
-  const statusBorder = isFake ? 'border-[#ff375f]/20' : 'border-[#30d158]/20';
-  const StatusIcon = isFake ? ShieldAlert : CheckCircle;
+  const realPct = Math.round(result.probabilities.real * 100);
+  const fakePct = Math.round(result.probabilities.fake * 100);
+  const confidencePct = Math.round(result.confidence * 100);
+  const StatusIcon = isFake ? ShieldAlert : CheckCircle2;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      transition={{ duration: 0.2 }}
+      className="space-y-5"
     >
-      {/* Pro Verdict Card */}
-      <div className={`pro-card p-8`}>
-        <div className="flex flex-col md:flex-row items-center gap-10">
-          
-          {/* Large Verdict Indicator */}
-          <div className="relative">
-             <div className={`w-36 h-36 rounded-full border-2 border-pro-border flex items-center justify-center relative`}>
-                <motion.div 
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                  className={`absolute inset-0 rounded-full border-t-2 border-b-2 border-pro-blue opacity-30`}
-                />
-                <StatusIcon className={`w-16 h-16 ${statusColor}`} />
-             </div>
-             <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-5 py-1.5 bg-pro-bg border border-pro-border rounded-full shadow-lg">
-                <span className="text-[11px] font-bold text-pro-sub uppercase tracking-wider mr-2">CONFIDENCE:</span>
-                <span className={`text-sm font-black ${statusColor}`}>
-                  {(result.confidence * 100).toFixed(1)}%
+      {/* ── Optical Verdict Card ─────────────────────────────────── */}
+      <div
+        className={`pro-card bg-pro-surface p-6 sm:p-7 border-l-4 ${
+          isFake ? 'border-l-tech-rose' : 'border-l-tech-lime'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+          <ResultGauge realPct={realPct} isFake={isFake} />
+
+          <div className="flex-1 text-center sm:text-left space-y-2.5">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                  isFake
+                    ? 'bg-tech-rose/10 text-tech-rose'
+                    : 'bg-tech-lime/10 text-tech-lime'
+                }`}
+              >
+                <StatusIcon className="w-4 h-4" />
+                {isFake ? 'Likely Fake or Misleading' : 'Likely Real News'}
+              </span>
+
+              <span className="text-xs font-semibold text-pro-sub">
+                {confidencePct}% Confidence
+              </span>
+
+              {analysisTime && (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-pro-sub">
+                  <Clock className="w-3.5 h-3.5" />
+                  {analysisTime}s
                 </span>
-             </div>
-          </div>
-
-          <div className="flex-1 text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-3">
-               <Fingerprint className="w-4 h-4 text-pro-sub" />
-               <p className="text-[10px] font-bold text-pro-sub uppercase tracking-[0.2em]">Neural Verification Protocol</p>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-black text-pro-text tracking-tighter mb-4 uppercase">
-              Verdict: <span className={statusColor}>{result.prediction.toUpperCase()}</span>
-            </h2>
-
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-              <div className="flex items-center gap-2 px-4 py-2 bg-pro-bg rounded-full border border-pro-border">
-                <Clock className="w-4 h-4 text-pro-blue" />
-                <span className="text-xs font-bold text-pro-text">Scan Time: {analysisTime}s</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-pro-bg rounded-full border border-pro-border">
-                <Activity className="w-4 h-4 text-tech-lime" />
-                <span className="text-xs font-bold text-pro-text">Deep Analysis Complete</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-        {/* Clean Distribution Chart */}
-        <div className="pro-card p-6 sm:p-8 flex flex-col">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-pro-blue/10 flex items-center justify-center border border-pro-blue/20">
-              <Target className="w-5 h-5 text-pro-blue" />
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-pro-text uppercase tracking-wider">Probability Metrics</h3>
-              <p className="text-[9px] font-black text-pro-sub uppercase tracking-[0.2em]">Neural Score Distribution</p>
-            </div>
-          </div>
-          
-          <div className="flex-1 flex flex-col justify-center min-h-[300px]">
-            {/* Metadata Stats Row - Now Real Data */}
-            <div className="flex items-center justify-around mb-6 px-1">
-               <div className="text-center">
-                  <p className="text-[8px] font-black text-pro-sub uppercase tracking-widest mb-0.5">Neural Entropy</p>
-                  <p className="text-xs font-bold text-pro-text">{calculateEntropy()} <span className="text-[8px] opacity-40">bits</span></p>
-               </div>
-               <div className="h-6 w-px bg-pro-border" />
-               <div className="text-center">
-                  <p className="text-[8px] font-black text-pro-sub uppercase tracking-widest mb-0.5">Execution Latency</p>
-                  <p className="text-xs font-bold text-pro-text">{analysisTime ? (analysisTime * 1000).toFixed(0) : '0'} <span className="text-[8px] opacity-40">ms</span></p>
-               </div>
-            </div>
-
-            <div className="h-48 w-full relative mb-6">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={65}
-                    outerRadius={85}
-                    paddingAngle={8}
-                    dataKey="value"
-                    stroke="none"
-                  >
-                    <Cell fill={RED} />
-                    <Cell fill={GREEN} />
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ 
-                      background: 'rgba(0,0,0,0.95)', 
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '16px',
-                      boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                      color: '#fff'
-                    }}
-                    itemStyle={{ color: '#fff' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-[9px] font-bold text-pro-sub uppercase tracking-widest leading-none">Scored</span>
-                <span className="text-2xl font-black text-pro-text tracking-tighter">
-                  {(result.probabilities[result.is_fake ? 'fake' : 'real'] * 100).toFixed(0)}%
-                </span>
-              </div>
-            </div>
-
-            {/* Threshold Indicator */}
-            <div className="mb-6 space-y-2">
-              <div className="flex justify-between items-end">
-                <span className="text-[9px] font-black text-pro-sub uppercase tracking-widest">Verification Threshold</span>
-                <span className="text-[10px] font-bold text-pro-blue">High Integrity</span>
-              </div>
-              <div className="h-1 w-full bg-pro-bg rounded-full relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-tech-rose/40 via-tech-lime/40 to-pro-blue/40" />
-                <motion.div 
-                  initial={{ left: 0 }}
-                  animate={{ left: `${(result.confidence * 100)}%` }}
-                  className="absolute top-0 w-1.5 h-full bg-pro-text shadow-[0_0_10px_white] z-10"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 bg-pro-bg/40 rounded-xl border border-pro-border">
-                <p className="text-[8px] font-black text-pro-sub uppercase tracking-widest mb-1.5">Fake Alignment</p>
-                <div className="h-1 w-full bg-pro-surface rounded-full overflow-hidden">
-                   <div className="h-full bg-[#ff375f]" style={{ width: `${result.probabilities.fake * 100}%` }} />
-                </div>
-                <p className="text-lg font-black text-pro-text tracking-tighter mt-1.5">{(result.probabilities.fake * 100).toFixed(1)}%</p>
-              </div>
-              <div className="p-4 bg-pro-bg/40 rounded-xl border border-pro-border">
-                <p className="text-[8px] font-black text-pro-sub uppercase tracking-widest mb-1.5">Real Alignment</p>
-                <div className="h-1 w-full bg-pro-surface rounded-full overflow-hidden">
-                   <div className="h-full bg-[#30d158]" style={{ width: `${result.probabilities.real * 100}%` }} />
-                </div>
-                <p className="text-lg font-black text-pro-text tracking-tighter mt-1.5">{(result.probabilities.real * 100).toFixed(1)}%</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Pro Reasoning Section */}
-        <div className="pro-card p-6 sm:p-8 flex flex-col">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-pro-blue/10 flex items-center justify-center border border-pro-blue/20">
-              <Info className="w-5 h-5 text-pro-blue" />
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-pro-text uppercase tracking-wider">AI Reasoning</h3>
-              <p className="text-[9px] font-black text-pro-sub uppercase tracking-[0.2em]">Deep Analysis Log</p>
-            </div>
-          </div>
-          
-          <div className="flex-1 bg-pro-bg/30 rounded-2xl p-6 border border-pro-border relative overflow-hidden group">
-            {/* Decorative corners */}
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-pro-blue/30" />
-            <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-pro-blue/30" />
-            
-            <div className="text-[15px] sm:text-[16px] text-pro-text leading-relaxed font-medium">
-              {result.reasoning ? (
-                <p className="whitespace-pre-line">{result.reasoning}</p>
-              ) : (
-                <p className="italic text-pro-sub">Neural core completed analysis. High-confidence classification based on linguistic structural mapping and metadata verification.</p>
               )}
             </div>
-          </div>
 
-          <div className="mt-6 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[10px] font-bold text-pro-sub uppercase tracking-widest">
-              <Zap className="w-3.5 h-3.5 text-tech-violet" />
-              BERT Verification Unit
-            </div>
-            <div className="px-3 py-1 bg-tech-lime/10 border border-tech-lime/20 rounded-full">
-              <span className="text-[9px] font-black text-tech-lime uppercase tracking-tighter">Active</span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-pro-text tracking-tight">
+              {isFake
+                ? 'Be cautious before believing or sharing this claim.'
+                : 'This claim aligns with trustworthy news reporting.'}
+            </h2>
+
+            {/* Dual-Alignment Bar */}
+            <div className="pt-1 space-y-1.5 max-w-lg mx-auto sm:mx-0">
+              <div className="flex justify-between text-xs font-semibold">
+                <span className="text-tech-lime">{realPct}% Likely Real</span>
+                <span className="text-tech-rose">{fakePct}% Likely Fake</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-pro-card overflow-hidden flex">
+                <div
+                  className="h-full bg-tech-lime transition-all duration-500"
+                  style={{ width: `${realPct}%` }}
+                />
+                <div
+                  className="h-full bg-tech-rose transition-all duration-500"
+                  style={{ width: `${fakePct}%` }}
+                />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Sources Card */}
+      {/* ── Plain-Language Reasoning ─────────────────────────────── */}
+      <div className="pro-card bg-pro-surface p-6 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-pro-blue/10 text-pro-blue flex items-center justify-center shrink-0">
+            <Info className="w-4 h-4" />
+          </div>
+          <h3 className="text-base font-bold text-pro-text">Why we reached this verdict</h3>
+        </div>
+        <div className="text-sm sm:text-base text-pro-text/90 leading-relaxed bg-pro-card/45 border border-pro-border rounded-xl p-4">
+          {result.reasoning ? (
+            <p className="whitespace-pre-line">{result.reasoning}</p>
+          ) : (
+            <p className="text-pro-sub">
+              Analysis completed based on language patterns and cross-referenced news reporting.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ── Related News Articles ────────────────────────────────── */}
       {result.news_validation && (
-        <div className="pro-card overflow-hidden">
+        <div className="pro-card bg-pro-surface overflow-hidden">
           <button
-            onClick={() => setExpandedSections(p => ({ ...p, sources: !p.sources }))}
-            className="w-full flex items-center justify-between p-8 hover:bg-white/5 transition-colors"
+            type="button"
+            aria-expanded={expandedSources}
+            onClick={() => setExpandedSources((prev) => !prev)}
+            className="w-full min-h-[56px] flex items-center justify-between px-6 py-4 hover:bg-pro-card/40 transition-colors cursor-pointer"
           >
-            <div className="flex items-center gap-5">
-              <div className="w-12 h-12 bg-pro-bg rounded-2xl flex items-center justify-center border border-pro-border">
-                <Newspaper className="w-6 h-6 text-pro-blue" />
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-9 h-9 rounded-lg bg-pro-card border border-pro-border flex items-center justify-center text-pro-blue shrink-0">
+                <Newspaper className="w-4 h-4" />
               </div>
-              <div className="text-left">
-                <h3 className="text-sm font-extrabold text-pro-text uppercase tracking-wider">Cross-Reference Validation</h3>
-                <p className="text-[10px] font-bold text-pro-sub uppercase tracking-widest mt-1">
-                  Status: <span className="text-pro-blue">{result.news_validation.verification_status}</span>
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-pro-text">
+                  Related news reporting
+                </h3>
+                <p className="text-xs font-medium text-pro-sub mt-0.5">
+                  {result.news_validation.verification_status}
                 </p>
               </div>
             </div>
-            <ChevronDown className={`w-6 h-6 text-pro-sub transition-transform ${expandedSections.sources ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              className={`w-5 h-5 text-pro-sub transition-transform ${
+                expandedSources ? 'rotate-180' : ''
+              }`}
+            />
           </button>
 
           <AnimatePresence>
-            {expandedSections.sources && (
+            {expandedSources && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                className="px-8 pb-8"
+                className="px-6 pb-5"
               >
-                <div className="space-y-4">
-                  {result.news_validation.articles && result.news_validation.articles.length > 0 ? (
+                <div className="divide-y divide-pro-border border-t border-pro-border">
+                  {result.news_validation.articles &&
+                  result.news_validation.articles.length > 0 ? (
                     result.news_validation.articles.map((article, i) => (
-                      <motion.a
+                      <a
                         key={i}
                         href={article.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="group flex items-center gap-5 p-5 rounded-2xl bg-pro-bg border border-pro-border hover:border-pro-blue hover:bg-pro-surface transition-all shadow-sm"
+                        className="group flex items-center justify-between gap-4 py-3.5 hover:bg-pro-card/30 -mx-2 px-2 rounded-lg transition-colors"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-pro-surface border border-pro-border flex items-center justify-center text-pro-sub group-hover:text-pro-blue transition-all shrink-0">
-                           <ExternalLink className="w-4 h-4" />
-                        </div>
                         <div className="min-w-0 flex-1">
-                           <h4 className="text-[15px] font-bold text-pro-text group-hover:text-pro-blue transition-colors truncate">
-                             {article.title}
-                           </h4>
-                           <div className="flex items-center gap-3 mt-1.5">
-                             <span className="text-[10px] font-black text-pro-blue uppercase tracking-widest">
-                               {article.source}
-                             </span>
-                             <span className="w-1 h-1 rounded-full bg-pro-sub" />
-                             <span className="text-[10px] font-bold text-pro-sub">
-                               {article.published_at ? new Date(article.published_at).toLocaleDateString() : 'Verified Log'}
-                             </span>
-                           </div>
+                          <h4 className="text-sm sm:text-base font-semibold text-pro-text group-hover:text-pro-blue transition-colors truncate">
+                            {article.title}
+                          </h4>
+                          <div className="flex items-center gap-2.5 mt-1 text-xs text-pro-sub">
+                            <span className="font-semibold text-pro-text">
+                              {article.source}
+                            </span>
+                            <span>·</span>
+                            <span>
+                              {article.published_at
+                                ? new Date(article.published_at).toLocaleDateString()
+                                : 'Recent'}
+                            </span>
+                          </div>
                         </div>
-                      </motion.a>
+                        <ExternalLink className="w-4 h-4 text-pro-sub group-hover:text-pro-blue shrink-0" />
+                      </a>
                     ))
                   ) : (
-                    <div className="text-center py-10 p-6 rounded-3xl bg-pro-bg border border-dashed border-pro-border">
-                       <p className="text-xs font-bold text-pro-sub uppercase tracking-widest">No conflicting external reports found</p>
-                    </div>
+                    <p className="py-5 text-center text-sm text-pro-sub">
+                      No matching external news articles were found for this claim.
+                    </p>
                   )}
                 </div>
               </motion.div>

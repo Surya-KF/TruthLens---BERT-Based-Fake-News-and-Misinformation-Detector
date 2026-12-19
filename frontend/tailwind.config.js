@@ -7,7 +7,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
         pro: {
@@ -17,23 +19,21 @@ export default {
           text:    'rgb(var(--color-text) / <alpha-value>)',
           sub:     'rgb(var(--color-sub) / <alpha-value>)',
           blue:    'rgb(var(--color-accent1) / <alpha-value>)',
-          border:  'rgb(var(--color-border-rgb) / 0.1)',
+          border:  'rgb(var(--color-border-rgb) / 0.11)',
         },
         tech: {
           cyan:    'rgb(var(--color-accent2) / <alpha-value>)',
           violet:  'rgb(var(--color-accent3) / <alpha-value>)',
+          amber:   'rgb(var(--color-accent3) / <alpha-value>)',
           lime:    'rgb(var(--color-success) / <alpha-value>)',
           rose:    'rgb(var(--color-error) / <alpha-value>)',
         }
       },
       borderRadius: {
         '3xl': '1.25rem',
-        '4xl': '2rem',
+        '4xl': '1.75rem',
       },
-      backgroundImage: {
-        'pro-gradient': 'radial-gradient(circle at 50% 50%, #1c1c1e 0%, #000000 100%)',
-      }
     },
   },
   plugins: [],
-}
+};

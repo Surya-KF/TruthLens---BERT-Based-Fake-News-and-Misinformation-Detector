@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import ThemeToggle from './components/ThemeToggle';
 import { pageTransition } from './motion/config';
 
@@ -14,11 +14,10 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 
 // Shared loading spinner
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-dark-950">
-    <div className="absolute inset-0 mesh-gradient opacity-50" />
-    <div className="relative flex flex-col items-center gap-5">
-      <div className="w-12 h-12 rounded-full border-[3px] border-white/[0.08] border-t-accent animate-spin" />
-      <p className="text-sm text-dark-400 font-medium tracking-wide">Loading…</p>
+  <div className="min-h-screen flex items-center justify-center bg-pro-bg">
+    <div className="relative flex flex-col items-center gap-4">
+      <div className="w-10 h-10 rounded-full border-[3px] border-pro-border border-t-pro-blue animate-spin" />
+      <p className="text-sm text-pro-sub font-medium">Loading…</p>
     </div>
   </div>
 );
@@ -62,11 +61,13 @@ const PageWrapper = ({ children }) => (
 
 function AppRoutes() {
   const location = useLocation();
+  const { calmMode } = useTheme();
 
   return (
-    <AnimatePresence mode="wait">
-      <Suspense fallback={<PageLoader />} key={location.pathname}>
-        <Routes location={location}>
+    <MotionConfig reducedMotion={calmMode ? 'always' : 'user'}>
+      <AnimatePresence mode="wait">
+        <Suspense fallback={<PageLoader />} key={location.pathname}>
+          <Routes location={location}>
           <Route path="/" element={
             <PublicRoute>
               <PageWrapper><Home /></PageWrapper>
@@ -92,6 +93,7 @@ function AppRoutes() {
         <ThemeToggle />
       </Suspense>
     </AnimatePresence>
+    </MotionConfig>
   );
 }
 

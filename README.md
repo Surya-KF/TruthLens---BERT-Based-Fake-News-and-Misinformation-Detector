@@ -1,4 +1,4 @@
-﻿# 🛡️ TruthLens — BERT-Based Fake News Detector
+# 🛡️ TruthLens — BERT-Based Fake News Detector
 
 
 
@@ -46,7 +46,7 @@ A full-stack web application that detects fake news using a **large language mod
 
 ### Image & OCR
 - **Screenshot Upload** — Paste or upload a screenshot of a news headline/article.
-- **Mistral OCR** — Extracts title, body text, source, and date from the image.
+- **Gemini Vision OCR (Primary)** — Uses Gemini multimodal vision (`AI_API_KEY` / `GEMINI_API_KEY`) to extract title, body text, source, and date from images in English, Nepali, Hindi, and other languages, with **Mistral OCR** and **PaddleOCR** fallbacks.
 - **Same pipeline as text** — After OCR, the extracted headline goes through the same LLM-primary flow (news search → LLM with context → BERT fallback).
 
 ### Rate Limiting
@@ -89,11 +89,11 @@ API rate limits enforced via **slowapi** (per client IP):
 └──────┬──────────────────────────────────────┬───────────────────┘
        │                                      │
        ▼  STEP 1                              ▼  STEP 1 (image)
-┌─────────────────┐                  ┌─────────────────────┐
-│ News Validator  │                  │   Mistral OCR       │
-│ Google News RSS │                  │ Extracts title +    │
-│ NewsAPI         │                  │ text from image     │
-│ SerpAPI         │                  └──────────┬──────────┘
+┌─────────────────┐                  ┌─────────────────────────┐
+│ News Validator  │                  │ Gemini Vision OCR       │
+│ Google News RSS │                  │ (Mistral/Paddle fallbk) │
+│ NewsAPI         │                  │ Extracts title + text   │
+│ SerpAPI         │                  └──────────┬──────────────┘
 └────────┬────────┘                             │
          │ articles (title+desc+date+url)       │ extracted headline
          ▼  STEP 2 (PRIMARY)                    ▼  STEP 2 (PRIMARY)
@@ -171,7 +171,7 @@ FinalYearProject/
 │   └── utils/
 │       ├── ai_verification.py # LLM fact-checker (primary classifier)
 │       ├── news_validator.py  # Multi-source news validation + RSS parser
-│       ├── image_ocr.py       # Mistral OCR — image upload + text extraction
+│       ├── image_ocr.py       # Gemini Vision OCR (primary) + Mistral/PaddleOCR fallbacks
 │       └── logger.py          # RotatingFileHandler logger factory
 ├── enhanced_bert_liar_model/   # BERT fine-tuned on LIAR dataset (fallback)
 ├── enhanced_bert_welfake_model/ # BERT fine-tuned on WELFake dataset (fallback)
@@ -220,8 +220,8 @@ Browser
 |--------|-------------|
 | `MONGODB_URL` | MongoDB Atlas connection string |
 | `SECRET_KEY` | JWT signing secret |
-| `AI_API_KEY` | LLM API key for the primary fact-checker |
-| `MISTRAL_API_KEY` | Mistral API key (for image OCR) |
+| `AI_API_KEY` | Gemini API key for the primary fact-checker and Gemini Vision OCR |
+| `MISTRAL_API_KEY` | Mistral API key (optional fallback for image OCR) |
 | `ALLOWED_ORIGINS` | Comma-separated frontend URLs |
 
 **Frontend (Vercel)**
@@ -237,7 +237,8 @@ Browser
 - [UV](https://github.com/astral-sh/uv) package manager
 - MongoDB Atlas account
 - LLM API key (for the primary fact-checker)
-- Mistral API key (free at [mistral.ai](https://mistral.ai)) — for image OCR
+- Gemini API key (free tier at [aistudio.google.com](https://aistudio.google.com/app/apikey), or reuse `AI_API_KEY`) — for Gemini Vision OCR
+- Mistral API key (optional, free at [mistral.ai](https://mistral.ai)) — fallback for image OCR
 
 ### 1. Install Backend
 
@@ -261,10 +262,10 @@ DATABASE_NAME=fake_news_detector
 SECRET_KEY=your-super-secret-jwt-key-change-in-production
 ACCESS_TOKEN_EXPIRE_MINUTES=1440
 
-# LLM API key (primary fact-checker)
+# Gemini API key (primary fact-checker + Gemini Vision OCR)
 AI_API_KEY=your_api_key_here
 
-# Mistral AI (image OCR)
+# Mistral AI (optional fallback for image OCR)
 MISTRAL_API_KEY=your_mistral_api_key_here
 
 # News Validation (optional — Google News RSS is free)
@@ -351,8 +352,9 @@ curl -X POST http://localhost:8000/api/predict \
 |---------|---------|
 | FastAPI | Async REST API framework |
 | Uvicorn | ASGI server |
-| **google-genai** | **LLM SDK — primary fact-checker** |
-| **mistralai** | **Mistral OCR — image text extraction** |
+| **google-genai** | **Gemini SDK — primary fact-checker & Gemini Vision OCR** |
+| **mistralai** | **Mistral OCR — fallback image text extraction** |
+| **paddleocr** | **PaddleOCR — local fallback image text extraction** |
 | **slowapi** | **Per-IP API rate limiting** |
 | PyTorch | BERT model inference (fallback) |
 | Transformers (HuggingFace) | Tokeniser + BERT model architecture |
@@ -419,8 +421,10 @@ curl -X POST http://localhost:8000/api/predict \
 | `MONGODB_URL` | ✅ | MongoDB Atlas connection string |
 | `DATABASE_NAME` | ✅ | Target database name |
 | `SECRET_KEY` | ✅ | Secret used to sign JWT tokens |
-| `AI_API_KEY` | ✅ | LLM API key (primary fact-checker) |
-| `MISTRAL_API_KEY` | ✅ | Mistral API key (image OCR) |
+| `AI_API_KEY` | ✅ | Gemini API key (primary fact-checker + Gemini Vision OCR) |
+| `GEMINI_VISION_MODEL` | ❌ | Override primary Gemini Vision OCR model (default: `gemini-2.5-flash-lite`) |
+| `MISTRAL_API_KEY` | ❌ | Mistral API key (fallback image OCR) |
+| `PADDLEOCR_LANGS` | ❌ | Comma-separated PaddleOCR fallback languages (default: `ne,en`) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | ❌ | Token TTL (default: 1440) |
 | `NEWSAPI_KEY` | ❌ | NewsAPI key |
 | `SERPAPI_KEY` | ❌ | SerpAPI key |
@@ -480,8 +484,8 @@ MIT License
 - [LIAR Dataset](https://www.cs.ucsb.edu/~william/data/liar_dataset.zip) — W. Wang, 2017
 - [WELFake Dataset](https://zenodo.org/record/4561253) — Verma et al., 2021
 - [Hugging Face Transformers](https://huggingface.co/) — BERT tokeniser and model utilities
-- Primary LLM fact-checker — contextual claim verification against live news
-- [Mistral AI](https://mistral.ai/) — Image OCR
+- Primary LLM fact-checker & Gemini Vision OCR — contextual claim verification and image text extraction
+- [Mistral AI](https://mistral.ai/) & [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) — Fallback image OCR
 
 ---
 

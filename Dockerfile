@@ -37,8 +37,7 @@ RUN pip install --upgrade pip \
         "passlib[bcrypt]" \
         email-validator \
         mistralai \
-        slowapi \
-        pytesseract
+        slowapi
 
 # Copy application source code
 COPY app/ ./app/

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -59,9 +59,35 @@ const PageWrapper = ({ children }) => (
   </motion.div>
 );
 
+const ROUTE_META = {
+  '/': {
+    title: 'TruthLens — Free Fake News Detector & Fact-Checking Tool',
+    canonical: 'https://truth-lens-bert-based-fake-news-and.vercel.app/',
+  },
+  '/login': {
+    title: 'Sign In — TruthLens Fact-Checking Studio',
+    canonical: 'https://truth-lens-bert-based-fake-news-and.vercel.app/login',
+  },
+  '/register': {
+    title: 'Create Free Account — TruthLens Fact-Checking Studio',
+    canonical: 'https://truth-lens-bert-based-fake-news-and.vercel.app/register',
+  },
+  '/dashboard': {
+    title: 'Dashboard — TruthLens Fact-Checking Studio',
+    canonical: 'https://truth-lens-bert-based-fake-news-and.vercel.app/dashboard',
+  },
+};
+
 function AppRoutes() {
   const location = useLocation();
   const { calmMode } = useTheme();
+
+  useEffect(() => {
+    const meta = ROUTE_META[location.pathname] || ROUTE_META['/'];
+    document.title = meta.title;
+    const link = document.querySelector('link[rel="canonical"]');
+    if (link) link.setAttribute('href', meta.canonical);
+  }, [location.pathname]);
 
   return (
     <MotionConfig reducedMotion={calmMode ? 'always' : 'user'}>

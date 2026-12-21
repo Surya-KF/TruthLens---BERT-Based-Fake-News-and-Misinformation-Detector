@@ -69,11 +69,11 @@ const Sidebar = ({ isCollapsed, toggleCollapse, isMobileOpen, closeMobile, activ
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) closeMobile();
               }}
               className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl transition-colors cursor-pointer text-sm font-semibold ${isActive
-                ? 'bg-pro-blue text-white shadow-sm'
+                ? 'bg-pro-text text-pro-bg shadow-sm'
                 : 'text-pro-sub hover:text-pro-text hover:bg-pro-card'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
             >
-              <item.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : ''}`} />
+              <item.icon className="w-4 h-4 shrink-0" />
               {!isCollapsed && <span className="truncate">{item.label}</span>}
             </button>
           );

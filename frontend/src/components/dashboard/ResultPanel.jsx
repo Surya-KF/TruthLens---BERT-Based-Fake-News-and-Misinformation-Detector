@@ -8,6 +8,11 @@ import {
   ExternalLink,
   Newspaper,
   Info,
+  AlertTriangle,
+  Check,
+  Copy,
+  Lightbulb,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 const ResultGauge = ({ realPct, isFake }) => {
@@ -54,6 +59,7 @@ const ResultGauge = ({ realPct, isFake }) => {
 
 const ResultPanel = React.memo(({ result, analysisTime }) => {
   const [expandedSources, setExpandedSources] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   if (!result || !result.probabilities) return null;
 
@@ -62,6 +68,34 @@ const ResultPanel = React.memo(({ result, analysisTime }) => {
   const fakePct = Math.round(result.probabilities.fake * 100);
   const confidencePct = Math.round(result.confidence * 100);
   const StatusIcon = isFake ? ShieldAlert : CheckCircle2;
+
+  const details = result.reasoning_details;
+  const summaryText =
+    details?.summary ||
+    result.reasoning ||
+    'Analysis completed based on language patterns and cross-referenced news reporting.';
+  const keyEvidence = details?.key_evidence || [];
+  const redFlags = details?.red_flags || [];
+  const recommendation = details?.recommendation;
+
+  const handleCopySummary = async () => {
+    const verdictLabel = isFake ? 'Likely Fake or Misleading' : 'Likely Real News';
+    const lines = [
+      `TruthLens Fact-Check: ${verdictLabel} (${confidencePct}% confidence)`,
+      `Claim: "${result.text}"`,
+      `Summary: ${summaryText}`,
+    ];
+    if (recommendation) {
+      lines.push(`Advice: ${recommendation}`);
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join('\n\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
 
   return (
     <motion.div
@@ -80,28 +114,49 @@ const ResultPanel = React.memo(({ result, analysisTime }) => {
           <ResultGauge realPct={realPct} isFake={isFake} />
 
           <div className="flex-1 text-center sm:text-left space-y-2.5">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                  isFake
-                    ? 'bg-tech-rose/10 text-tech-rose'
-                    : 'bg-tech-lime/10 text-tech-lime'
-                }`}
-              >
-                <StatusIcon className="w-4 h-4" />
-                {isFake ? 'Likely Fake or Misleading' : 'Likely Real News'}
-              </span>
-
-              <span className="text-xs font-semibold text-pro-sub">
-                {confidencePct}% Confidence
-              </span>
-
-              {analysisTime && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-pro-sub">
-                  <Clock className="w-3.5 h-3.5" />
-                  {analysisTime}s
+            <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                    isFake
+                      ? 'bg-tech-rose/10 text-tech-rose'
+                      : 'bg-tech-lime/10 text-tech-lime'
+                  }`}
+                >
+                  <StatusIcon className="w-4 h-4" />
+                  {isFake ? 'Likely Fake or Misleading' : 'Likely Real News'}
                 </span>
-              )}
+
+                <span className="text-xs font-semibold text-pro-sub">
+                  {confidencePct}% Confidence
+                </span>
+
+                {analysisTime && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-pro-sub">
+                    <Clock className="w-3.5 h-3.5" />
+                    {analysisTime}s
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                aria-label="Copy fact-check summary"
+                className="min-h-[44px] px-3.5 rounded-xl border border-pro-border bg-pro-card/60 hover:bg-pro-card text-xs font-semibold text-pro-text inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-tech-lime" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-pro-sub" />
+                    <span>Copy summary</span>
+                  </>
+                )}
+              </button>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-extrabold text-pro-text tracking-tight">
@@ -131,23 +186,119 @@ const ResultPanel = React.memo(({ result, analysisTime }) => {
         </div>
       </div>
 
-      {/* ── Plain-Language Reasoning ─────────────────────────────── */}
-      <div className="pro-card bg-pro-surface p-6 space-y-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-pro-blue/10 text-pro-blue flex items-center justify-center shrink-0">
-            <Info className="w-4 h-4" />
+      {/* ── Extracted Screenshot Info (when from image) ─────────── */}
+      {result.image_extraction?.title && (
+        <div className="pro-card bg-pro-surface p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-pro-sub">
+            <ImageIcon className="w-4 h-4 text-pro-blue" />
+            <span>Text Extracted from Screenshot</span>
           </div>
-          <h3 className="text-base font-bold text-pro-text">Why we reached this verdict</h3>
-        </div>
-        <div className="text-sm sm:text-base text-pro-text/90 leading-relaxed bg-pro-card/45 border border-pro-border rounded-xl p-4">
-          {result.reasoning ? (
-            <p className="whitespace-pre-line">{result.reasoning}</p>
-          ) : (
-            <p className="text-pro-sub">
-              Analysis completed based on language patterns and cross-referenced news reporting.
+          <p className="text-sm sm:text-base font-bold text-pro-text">
+            “{result.image_extraction.title}”
+          </p>
+          {(result.image_extraction.source || result.image_extraction.date) && (
+            <p className="text-xs font-medium text-pro-sub">
+              {[result.image_extraction.source, result.image_extraction.date]
+                .filter(Boolean)
+                .join(' · ')}
             </p>
           )}
         </div>
+      )}
+
+      {/* ── Detailed Reasoning Breakdown ─────────────────────────── */}
+      <div className="pro-card bg-pro-surface p-6 space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-pro-blue/10 text-pro-blue flex items-center justify-center shrink-0">
+              <Info className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-pro-text">
+                Detailed Fact-Check Breakdown
+              </h3>
+              <p className="text-xs font-medium text-pro-sub">
+                Evidence checked and signals found
+              </p>
+            </div>
+          </div>
+          {result.prediction_source && (
+            <span className="px-2.5 py-1 rounded-lg bg-pro-card border border-pro-border text-xs font-semibold text-pro-sub">
+              {result.prediction_source === 'gemini_ai'
+                ? 'AI + Live News'
+                : 'BERT Pattern Engine'}
+            </span>
+          )}
+        </div>
+
+        {/* Summary */}
+        <div className="text-sm sm:text-base text-pro-text leading-relaxed bg-pro-card/45 border border-pro-border rounded-xl p-4">
+          <p className="whitespace-pre-line">{summaryText}</p>
+        </div>
+
+        {/* Evidence & Red Flags Grid */}
+        {(keyEvidence.length > 0 || redFlags.length > 0) && (
+          <div className="grid sm:grid-cols-2 gap-4">
+            {keyEvidence.length > 0 && (
+              <div className="p-4 rounded-xl border border-pro-border bg-pro-card/30 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-tech-lime flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Key Evidence Checked
+                </p>
+                <ul className="space-y-2">
+                  {keyEvidence.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="text-sm text-pro-text flex items-start gap-2 leading-snug"
+                    >
+                      <Check className="w-4 h-4 text-tech-lime shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="p-4 rounded-xl border border-pro-border bg-pro-card/30 space-y-2.5">
+              <p
+                className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                  redFlags.length > 0 ? 'text-tech-rose' : 'text-pro-sub'
+                }`}
+              >
+                <AlertTriangle className="w-4 h-4" />
+                Red Flags &amp; Signals
+              </p>
+              {redFlags.length > 0 ? (
+                <ul className="space-y-2">
+                  {redFlags.map((flag, idx) => (
+                    <li
+                      key={idx}
+                      className="text-sm text-pro-text flex items-start gap-2 leading-snug"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-tech-rose shrink-0 mt-0.5" />
+                      <span>{flag}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-pro-sub">
+                  No major manipulation or clickbait red flags detected.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Reader Recommendation */}
+        {recommendation && (
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-pro-blue/10 border border-pro-blue/20">
+            <Lightbulb className="w-5 h-5 text-pro-blue shrink-0 mt-0.5" />
+            <div className="text-sm text-pro-text leading-snug">
+              <span className="font-bold">What to do next: </span>
+              <span>{recommendation}</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ── Related News Articles ────────────────────────────────── */}

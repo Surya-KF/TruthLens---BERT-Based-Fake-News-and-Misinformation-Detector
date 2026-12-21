@@ -3,49 +3,49 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────
-   TruthLens — Precision Optical Verification System
-   High-craft SaaS aesthetic, accessible for ages 10 to 98+
+   TruthLens — Carbon & Emerald Modern Verification System
+   Zero blue/purple AI slop · High-craft motion · Ages 10–98+
    ───────────────────────────────────────────────────────── */
 
 @layer base {
-  /* Dark Mode ("Obsidian Studio") */
+  /* Dark Mode ("Rich Espresso & Burnished Gold") */
   :root {
-    --color-bg: 9 11 16;            /* #090B10 */
-    --color-surface: 16 19 28;      /* #10131C */
-    --color-card: 24 29 42;         /* #181D2A */
-    --color-text: 244 246 250;      /* #F4F6FA */
-    --color-sub: 148 159 180;       /* #949FB4 */
-    --color-accent1: 59 130 246;    /* Electric Cobalt #3B82F6 */
-    --color-accent2: 99 102 241;    /* Indigo #6366F1 */
-    --color-accent3: 245 158 11;    /* Amber #F59E0B */
-    --color-success: 16 185 129;    /* Emerald #10B981 */
-    --color-error: 244 63 94;       /* Rose Crimson #F43F5E */
-    --color-border-rgb: 255 255 255;
+    --color-bg: 18 14 12;           /* #120E0C */
+    --color-surface: 28 22 19;      /* #1C1613 */
+    --color-card: 38 30 26;         /* #261E1A */
+    --color-text: 251 247 240;      /* #FBF7F0 */
+    --color-sub: 194 181 168;       /* #C2B5A8 */
+    --color-accent1: 229 169 59;    /* Burnished Gold #E5A93B */
+    --color-accent2: 180 130 90;    /* Warm Bronze */
+    --color-accent3: 245 158 11;    /* Rich Amber #F59E0B */
+    --color-success: 52 211 153;    /* Rich Emerald #34D399 */
+    --color-error: 248 113 113;     /* Rich Coral Ruby #F87171 */
+    --color-border-rgb: 251 247 240;
 
-    --glass-bg: rgba(16, 19, 28, 0.85);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
-    --glass-shadow-hover: 0 8px 30px -8px rgba(59, 130, 246, 0.2), 0 1px 3px rgba(0, 0, 0, 0.5);
+    --glass-bg: rgba(28, 22, 19, 0.9);
+    --glass-border: rgba(251, 247, 240, 0.11);
+    --glass-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 36px -14px rgba(0, 0, 0, 0.7);
+    --glass-shadow-hover: 0 12px 34px -10px rgba(229, 169, 59, 0.2), 0 2px 6px rgba(0, 0, 0, 0.5);
   }
 
-  /* Light Mode ("Architectural Ivory" — Default) */
+  /* Light Mode ("Warm Parchment & Copper Gold" — Default) */
   .light {
-    --color-bg: 247 248 251;        /* #F7F8FB */
+    --color-bg: 253 249 243;        /* #FDF9F3 */
     --color-surface: 255 255 255;   /* #FFFFFF */
-    --color-card: 239 242 247;      /* #EFF2F7 */
-    --color-text: 12 16 26;         /* #0C101A */
-    --color-sub: 75 85 103;         /* #4B5567 */
-    --color-accent1: 37 99 235;     /* Royal Cobalt #2563EB (WCAG AA with white) */
-    --color-accent2: 79 70 229;     /* Indigo #4F46E5 */
-    --color-accent3: 180 83 9;      /* Deep Amber #B45309 (WCAG AA) */
-    --color-success: 4 120 87;      /* Deep Emerald #047857 (WCAG AA) */
-    --color-error: 190 18 60;       /* Deep Crimson #BE123C (WCAG AA) */
-    --color-border-rgb: 12 16 26;
+    --color-card: 244 236 225;      /* #F4ECE1 */
+    --color-text: 31 23 20;         /* #1F1714 */
+    --color-sub: 107 91 80;         /* #6B5B50 */
+    --color-accent1: 180 83 9;      /* Rich Copper Gold #B45309 (WCAG AA with white) */
+    --color-accent2: 146 64 14;     /* Deep Bronze #92400E */
+    --color-accent3: 180 83 9;      /* Rich Amber #B45309 */
+    --color-success: 4 120 87;      /* Deep Forest #047857 */
+    --color-error: 159 18 57;       /* Rich Burgundy Crimson #9F1239 */
+    --color-border-rgb: 31 23 20;
 
-    --glass-bg: rgba(255, 255, 255, 0.92);
-    --glass-border: rgba(12, 16, 26, 0.09);
-    --glass-shadow: 0 1px 2px rgba(12, 16, 26, 0.04), 0 10px 28px -10px rgba(12, 16, 26, 0.08);
-    --glass-shadow-hover: 0 14px 36px -10px rgba(37, 99, 235, 0.14), 0 2px 6px rgba(12, 16, 26, 0.05);
+    --glass-bg: rgba(255, 255, 255, 0.94);
+    --glass-border: rgba(31, 23, 20, 0.11);
+    --glass-shadow: 0 1px 3px rgba(31, 23, 20, 0.05), 0 10px 28px -12px rgba(31, 23, 20, 0.1);
+    --glass-shadow-hover: 0 16px 38px -12px rgba(180, 83, 9, 0.16), 0 2px 6px rgba(31, 23, 20, 0.05);
   }
 
   html {
@@ -74,7 +74,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--color-accent1));
+    outline: 2px solid rgb(var(--color-text));
     outline-offset: 2px;
   }
 
@@ -101,8 +101,8 @@
     z-index: 9999;
     padding: 0.75rem 1.25rem;
     border-radius: 0.75rem;
-    background-color: rgb(var(--color-accent1));
-    color: #ffffff;
+    background-color: rgb(var(--color-text));
+    color: rgb(var(--color-bg));
     font-weight: 700;
   }
 
@@ -111,7 +111,7 @@
   }
 
   .pro-glass {
-    background-color: rgb(var(--color-surface) / 0.84);
+    background-color: rgb(var(--color-surface) / 0.85);
     border-bottom: 1px solid rgb(var(--color-border-rgb) / 0.08);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -122,20 +122,19 @@
     border: 1px solid var(--glass-border);
     border-radius: 1.25rem;
     box-shadow: var(--glass-shadow);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
   }
 
   .pro-card:hover {
     box-shadow: var(--glass-shadow-hover);
-    border-color: rgb(var(--color-border-rgb) / 0.16);
+    border-color: rgb(var(--color-border-rgb) / 0.18);
   }
 
-  /* Subtle architectural grid for hero & studio header */
   .architect-grid {
     background-image:
-      linear-gradient(to right, rgb(var(--color-border-rgb) / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--color-border-rgb) / 0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
+      linear-gradient(to right, rgb(var(--color-border-rgb) / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--color-border-rgb) / 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
   }
 
   .btn-pro {
@@ -156,11 +155,11 @@
   }
 
   .btn-pro:hover:not(:disabled) {
-    opacity: 0.9;
+    opacity: 0.88;
   }
 
   .btn-pro:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: scale(0.985);
   }
 
   .btn-pro:disabled {
@@ -168,6 +167,7 @@
     cursor: not-allowed;
   }
 
+  /* Rich primary CTA (Burnished Gold in Dark, Copper Gold in Light) */
   .btn-pro-accent {
     position: relative;
     min-height: 46px;
@@ -175,10 +175,10 @@
     border-radius: 0.75rem;
     font-weight: 700;
     font-size: 0.9375rem;
-    color: #ffffff;
-    background-color: #2563EB;
-    box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.35);
-    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    color: #120E0C;
+    background-color: rgb(var(--color-accent1));
+    box-shadow: 0 4px 16px -4px rgb(var(--color-accent1) / 0.4);
+    transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -186,16 +186,21 @@
     cursor: pointer;
   }
 
+  .light .btn-pro-accent {
+    color: #FFFFFF;
+  }
+
   .btn-pro-accent:hover:not(:disabled) {
-    background-color: #1D4ED8;
+    filter: brightness(1.06);
+    transform: translateY(-1px);
   }
 
   .btn-pro-accent:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: scale(0.985);
   }
 
   .btn-pro-accent:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
     box-shadow: none;
   }
@@ -209,7 +214,7 @@
     color: rgb(var(--color-text));
     background-color: rgb(var(--color-surface));
     border: 1px solid rgb(var(--color-border-rgb) / 0.14);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -219,7 +224,7 @@
 
   .btn-pro-ghost:hover:not(:disabled) {
     background-color: rgb(var(--color-card));
-    border-color: rgb(var(--color-border-rgb) / 0.25);
+    border-color: rgb(var(--color-border-rgb) / 0.28);
   }
 
   .input-pro {
@@ -237,8 +242,8 @@
   .input-pro:focus {
     outline: none;
     background-color: rgb(var(--color-surface));
-    border-color: rgb(var(--color-accent1));
-    box-shadow: 0 0 0 3px rgb(var(--color-accent1) / 0.15);
+    border-color: rgb(var(--color-text));
+    box-shadow: 0 0 0 3px rgb(var(--color-border-rgb) / 0.08);
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -250,7 +255,7 @@
   }
 
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgb(var(--color-border-rgb) / 0.16);
+    background: rgb(var(--color-border-rgb) / 0.18);
     border-radius: 9999px;
   }
 }

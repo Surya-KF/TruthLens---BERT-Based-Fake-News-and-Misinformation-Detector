@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import ThemeToggle from './components/ThemeToggle';
 import { pageTransition } from './motion/config';
 
 // Route-level code splitting
@@ -116,7 +115,6 @@ function AppRoutes() {
           } />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <ThemeToggle />
       </Suspense>
     </AnimatePresence>
     </MotionConfig>

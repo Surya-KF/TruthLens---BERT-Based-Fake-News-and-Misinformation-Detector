@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import Logo from '../components/Logo';
+import ThemeToggle from '../components/ThemeToggle';
 
 const INSPECTOR_CASES = [
   {
@@ -198,14 +199,15 @@ const Home = () => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <ThemeToggle />
             <Link
               to="/login"
-              className="min-h-[44px] px-4 inline-flex items-center justify-center rounded-xl text-sm font-semibold text-pro-sub hover:text-pro-text hover:bg-pro-card transition-colors"
+              className="min-h-[44px] px-3 sm:px-4 inline-flex items-center justify-center rounded-xl text-sm font-semibold text-pro-sub hover:text-pro-text hover:bg-pro-card transition-colors"
             >
               Sign in
             </Link>
-            <Link to="/register" className="btn-pro-accent !min-h-[44px] !px-4 sm:!px-5 text-sm">
+            <Link to="/register" className="btn-pro-accent !min-h-[44px] !px-3.5 sm:!px-5 text-sm">
               Start Free
             </Link>
           </div>
@@ -215,21 +217,26 @@ const Home = () => {
       <main id="main-content">
         {/* ── Hero + Optical Claim Inspector (USP) ───────────────────── */}
         <section className="relative overflow-hidden border-b border-pro-border/60">
-          <div className="absolute inset-0 architect-grid opacity-70 pointer-events-none" />
+          <div className="absolute inset-0 architect-grid opacity-75 pointer-events-none" />
           <div
-            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full blur-3xl opacity-15 pointer-events-none"
+            className="absolute -top-28 left-1/2 -translate-x-1/2 w-[720px] h-[320px] rounded-full blur-3xl opacity-20 pointer-events-none"
             style={{
               background:
-                'radial-gradient(circle, rgba(37,99,235,0.6) 0%, rgba(99,102,241,0.2) 50%, transparent 75%)',
+                'radial-gradient(circle, rgba(229,169,59,0.5) 0%, rgba(180,83,9,0.12) 55%, transparent 75%)',
             }}
           />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-16 sm:pb-24">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left: High-Craft Value Prop */}
-              <div className="lg:col-span-5 space-y-6 text-center lg:text-left">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-5 space-y-6 text-center lg:text-left"
+              >
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pro-surface border border-pro-border text-xs font-semibold text-pro-text shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-tech-lime" />
+                  <span className="w-2 h-2 rounded-full bg-tech-lime animate-pulse" />
                   <span>Live News &amp; Screenshot Verification · Ages 10–98+</span>
                 </div>
 
@@ -270,10 +277,16 @@ const Home = () => {
                     Large Text &amp; Calm Mode
                   </span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Right: Signature USP — Optical Claim Inspector */}
-              <div id="inspector" className="lg:col-span-7 scroll-mt-24">
+              <motion.div
+                id="inspector"
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-7 scroll-mt-24"
+              >
                 <div className="pro-card bg-pro-surface overflow-hidden">
                   {/* Inspector Header Bar */}
                   <div className="px-4 sm:px-6 py-3.5 border-b border-pro-border bg-pro-card/50 flex flex-wrap items-center justify-between gap-3">
@@ -298,13 +311,20 @@ const Home = () => {
                             role="tab"
                             aria-selected={selected}
                             onClick={() => setActiveIdx(idx)}
-                            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                            className={`relative min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                               selected
-                                ? 'bg-pro-text text-pro-bg shadow-sm'
+                                ? 'text-pro-bg'
                                 : 'text-pro-sub hover:text-pro-text hover:bg-pro-surface'
                             }`}
                           >
-                            {item.tab}
+                            {selected && (
+                              <motion.span
+                                layoutId="inspector-active-tab"
+                                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                                className="absolute inset-0 rounded-lg bg-pro-text shadow-sm"
+                              />
+                            )}
+                            <span className="relative z-10">{item.tab}</span>
                           </button>
                         );
                       })}
@@ -321,8 +341,15 @@ const Home = () => {
                       transition={{ duration: 0.18 }}
                       className="p-5 sm:p-7 space-y-5"
                     >
-                      {/* Highlighted Claim Box */}
-                      <div className="p-4 sm:p-5 rounded-xl bg-pro-card/60 border border-pro-border space-y-2">
+                      {/* Highlighted Claim Box with live optical scan sweep */}
+                      <div className="relative overflow-hidden p-4 sm:p-5 rounded-xl bg-pro-card/60 border border-pro-border space-y-2">
+                        <motion.div
+                          key={`scan-${current.id}`}
+                          initial={{ x: '-100%' }}
+                          animate={{ x: '220%' }}
+                          transition={{ duration: 1.1, ease: 'easeInOut' }}
+                          className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-pro-text/10 to-transparent"
+                        />
                         <div className="flex items-center justify-between gap-2 text-xs font-semibold text-pro-sub">
                           <span>Analyzed Headline · {current.category}</span>
                           {current.isFake && (
@@ -428,7 +455,7 @@ const Home = () => {
                     </motion.div>
                   </AnimatePresence>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -447,7 +474,13 @@ const Home = () => {
 
             <div className="grid md:grid-cols-12 gap-5 sm:gap-6">
               {/* Bento Card 1 (Large) */}
-              <div className="md:col-span-7 pro-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4 }}
+                className="md:col-span-7 pro-card p-6 sm:p-8 flex flex-col justify-between gap-6"
+              >
                 <div className="space-y-3">
                   <div className="w-11 h-11 rounded-xl bg-pro-blue/10 border border-pro-blue/20 text-pro-blue flex items-center justify-center">
                     <Globe className="w-5 h-5" />
@@ -475,10 +508,16 @@ const Home = () => {
                     <p className="text-xs font-medium text-pro-sub">Verification</p>
                   </div>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Bento Card 2 */}
-              <div className="md:col-span-5 pro-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: 0.06 }}
+                className="md:col-span-5 pro-card p-6 sm:p-8 flex flex-col justify-between gap-5"
+              >
                 <div className="space-y-3">
                   <div className="w-11 h-11 rounded-xl bg-tech-lime/10 border border-tech-lime/20 text-tech-lime flex items-center justify-center">
                     <ScanText className="w-5 h-5" />
@@ -501,10 +540,16 @@ const Home = () => {
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Bento Card 3 */}
-              <div className="md:col-span-5 pro-card p-6 sm:p-8 space-y-3">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                className="md:col-span-5 pro-card p-6 sm:p-8 space-y-3"
+              >
                 <div className="w-11 h-11 rounded-xl bg-tech-amber/10 border border-tech-amber/20 text-tech-amber flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -515,10 +560,16 @@ const Home = () => {
                   Combines contextual LLM reasoning with fine-tuned LIAR and WELFake BERT
                   models so verification stays reliable even under heavy load.
                 </p>
-              </div>
+              </motion.div>
 
               {/* Bento Card 4 */}
-              <div className="md:col-span-7 pro-card p-6 sm:p-8 space-y-3">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: 0.14 }}
+                className="md:col-span-7 pro-card p-6 sm:p-8 space-y-3"
+              >
                 <div className="w-11 h-11 rounded-xl bg-pro-blue/10 border border-pro-blue/20 text-pro-blue flex items-center justify-center">
                   <Sparkles className="w-5 h-5" />
                 </div>
@@ -531,7 +582,7 @@ const Home = () => {
                   <strong className="text-pro-text">Calm Mode</strong> (to stop animations)
                   are always available in the bottom-right corner.
                 </p>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -598,7 +649,7 @@ const Home = () => {
             <span>· Precision Fact-Checking</span>
           </div>
           <p className="text-xs sm:text-sm">
-            Adjust text size, motion, or theme anytime in the bottom-right corner.
+            Adjust text size, calm mode, or light/dark theme anytime in the top bar.
           </p>
         </div>
       </footer>

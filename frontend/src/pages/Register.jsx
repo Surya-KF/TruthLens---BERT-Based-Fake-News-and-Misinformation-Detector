@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { AlertCircle, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Logo from '../components/Logo';
+import ThemeToggle from '../components/ThemeToggle';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -63,13 +64,16 @@ const Register = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
       >
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-pro-sub hover:text-pro-text transition-colors mb-8 text-sm font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to TruthLens
-        </Link>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <Link
+            to="/"
+            className="min-h-[44px] inline-flex items-center gap-2 text-pro-sub hover:text-pro-text transition-colors text-sm font-medium"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to TruthLens
+          </Link>
+          <ThemeToggle />
+        </div>
 
         <div className="pro-card bg-pro-surface p-7 sm:p-8 space-y-6">
           <div className="space-y-1.5">

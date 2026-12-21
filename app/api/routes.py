@@ -59,6 +59,7 @@ async def predict(
                 "prediction_source": "gemini_ai",
                 "classification_type": "binary",
                 "reasoning": ai_result.get("reasoning", "No reasoning available."),
+                "reasoning_details": ai_result.get("reasoning_details"),
                 "context_articles_used": ai_result.get("context_articles_used", 0),
             }
             logger.info(
@@ -80,12 +81,35 @@ async def predict(
             model, tokenizer, checkpoint = get_model()
             bert_result = predict_fake_news(formatted_input, model, tokenizer, checkpoint)
             bert_result["text"] = body.title
+            conf_pct = bert_result["confidence"] * 100
+            is_fake_bert = bert_result["prediction"] == "fake"
+            bert_summary = (
+                f"Language-pattern analysis classified this headline as {bert_result['prediction'].upper()} "
+                f"with {conf_pct:.1f}% confidence."
+            )
 
             final_result = {
                 **bert_result,
-                "is_fake": bert_result["prediction"] == "fake",
+                "is_fake": is_fake_bert,
                 "prediction_source": "bert_model_fallback",
-                "reasoning": f"BERT model classified this as {bert_result['prediction']} with {bert_result['confidence']*100:.1f}% confidence based on linguistic pattern analysis.",
+                "reasoning": bert_summary,
+                "reasoning_details": {
+                    "summary": bert_summary,
+                    "key_evidence": [
+                        "Evaluated headline syntax and phrasing using our fine-tuned BERT misinformation classifier.",
+                        f"Live news articles retrieved: {len(news_articles)}.",
+                    ],
+                    "red_flags": (
+                        ["Linguistic markers matched patterns commonly seen in misleading or fabricated headlines."]
+                        if is_fake_bert
+                        else []
+                    ),
+                    "recommendation": (
+                        "Check the related news articles below before sharing this claim."
+                        if is_fake_bert
+                        else "Review the linked news articles below for full context."
+                    ),
+                },
             }
             logger.info(
                 "[predict] BERT fallback answer=%s conf=%.2f",
@@ -116,9 +140,11 @@ async def predict(
             final_result.get("prediction_source", "unknown"),
         )
         return final_result
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error("[predict] ERROR user=%s | %s", str(current_user.get("_id", "?")), e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Prediction error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Verification failed due to an internal error. Please try again.")
 
 @router.post("/batch-predict")
 @limiter.limit("5/minute")
@@ -139,15 +165,18 @@ async def batch_predict(
         List of predictions
     """
     try:
-        if len(texts) > 10:
-            raise HTTPException(status_code=422, detail="Max 10 items per batch request.")
+        if not texts or len(texts) > 10:
+            raise HTTPException(status_code=422, detail="Provide between 1 and 10 items per batch request.")
+        cleaned_texts = [t.strip()[:500] for t in texts if isinstance(t, str) and len(t.strip()) >= 5]
+        if not cleaned_texts:
+            raise HTTPException(status_code=422, detail="Each item must be at least 5 characters.")
         user_id = str(current_user["_id"])
-        logger.info("[batch-predict] user=%s | count=%d", user_id, len(texts))
+        logger.info("[batch-predict] user=%s | count=%d", user_id, len(cleaned_texts))
         model, tokenizer, checkpoint = get_model()
         results = []
         predictions_collection = get_predictions_collection()
         
-        for text in texts:
+        for text in cleaned_texts:
             # ── STEP 1: NewsAPI / Google News ─────────────────────────────────
             news_validation = news_validator.validate_claim(text)
 
@@ -197,9 +226,11 @@ async def batch_predict(
         
         logger.info("[batch-predict] DONE user=%s | processed=%d", user_id, len(results))
         return {"predictions": results}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error("[batch-predict] ERROR user=%s | %s", str(current_user.get("_id", "?")), e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Batch prediction error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Batch verification failed due to an internal error.")
 
 
 @router.post("/image-predict")
@@ -267,6 +298,7 @@ async def image_predict(
                 "classification_type": "binary",
                 "extracted_from_image": True,
                 "reasoning": ai_result.get("reasoning", "No reasoning available."),
+                "reasoning_details": ai_result.get("reasoning_details"),
                 "context_articles_used": ai_result.get("context_articles_used", 0),
             }
             logger.info(
@@ -285,12 +317,35 @@ async def image_predict(
             model, tokenizer, checkpoint = get_model()
             bert_result = predict_fake_news(formatted_input, model, tokenizer, checkpoint)
             bert_result["text"] = title
+            conf_pct = bert_result["confidence"] * 100
+            is_fake_bert = bert_result["prediction"] == "fake"
+            bert_summary = (
+                f"Language-pattern analysis classified the extracted text as {bert_result['prediction'].upper()} "
+                f"with {conf_pct:.1f}% confidence."
+            )
             final_result = {
                 **bert_result,
-                "is_fake": bert_result["prediction"] == "fake",
+                "is_fake": is_fake_bert,
                 "prediction_source": "bert_model_fallback",
                 "extracted_from_image": True,
-                "reasoning": f"BERT model classified this as {bert_result['prediction']} with {bert_result['confidence']*100:.1f}% confidence based on linguistic pattern analysis.",
+                "reasoning": bert_summary,
+                "reasoning_details": {
+                    "summary": bert_summary,
+                    "key_evidence": [
+                        "Extracted text from uploaded image via OCR.",
+                        f"Live news articles retrieved: {len(news_articles)}.",
+                    ],
+                    "red_flags": (
+                        ["Extracted headline matched patterns commonly seen in misleading claims."]
+                        if is_fake_bert
+                        else []
+                    ),
+                    "recommendation": (
+                        "Check the related news articles below before sharing this screenshot."
+                        if is_fake_bert
+                        else "Review the linked news articles below for full context."
+                    ),
+                },
             }
 
         # Step 5: Apply news validation insights
@@ -329,7 +384,7 @@ async def image_predict(
         raise
     except Exception as e:
         logger.error("[image-predict] ERROR user=%s | %s", str(current_user.get("_id", "?")), e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Image prediction error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Image verification failed due to an internal error.")
 
 
 @router.post("/extract-image-text", response_model=ImageExtractionResponse)
@@ -369,4 +424,5 @@ async def extract_image_text(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Text extraction error: {str(e)}")
+        logger.error("[extract-image-text] ERROR: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Text extraction failed due to an internal error.")

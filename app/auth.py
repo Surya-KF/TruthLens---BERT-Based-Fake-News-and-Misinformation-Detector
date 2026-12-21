@@ -11,8 +11,16 @@ from app.schemas.auth import TokenData
 
 load_dotenv()
 
-# JWT Configuration
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-super-secret-jwt-key-change-in-production")
+# JWT Configuration (supports both SECRET_KEY and legacy JWT_SECRET_KEY)
+_DEFAULT_DEV_SECRET = "your-super-secret-jwt-key-change-in-production"
+SECRET_KEY = os.getenv("SECRET_KEY") or os.getenv("JWT_SECRET_KEY") or _DEFAULT_DEV_SECRET
+if SECRET_KEY == _DEFAULT_DEV_SECRET:
+    import warnings
+    warnings.warn(
+        "SECRET_KEY is using the default development fallback. Set a strong SECRET_KEY in production.",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))  # 24 hours
 

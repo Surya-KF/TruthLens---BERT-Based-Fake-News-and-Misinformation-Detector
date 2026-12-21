@@ -51,12 +51,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Request/response logging middleware ──────────────────────────────────────
+# ── Request/response logging & security headers middleware ───────────────────
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.time()
     response = await call_next(request)
     duration_ms = (time.time() - start) * 1000
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     logger.info(
         "%s %s | status=%d | %.1fms",
         request.method,

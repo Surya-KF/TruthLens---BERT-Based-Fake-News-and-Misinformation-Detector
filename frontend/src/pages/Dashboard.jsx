@@ -20,11 +20,56 @@ import {
   ScanText,
   Globe,
   ShieldCheck,
+  MapPin,
 } from 'lucide-react';
 
 import Sidebar from '../components/dashboard/Sidebar';
 import StatCard from '../components/dashboard/StatCard';
 import ResultPanel from '../components/dashboard/ResultPanel';
+
+const getTimeGreeting = (timeZone) => {
+  try {
+    const hourStr = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hour12: false,
+      ...(timeZone ? { timeZone } : {}),
+    }).format(new Date());
+    const hour = parseInt(hourStr, 10);
+    if (!Number.isNaN(hour)) {
+      if (hour < 12) return 'Good morning';
+      if (hour < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+  } catch {
+    // Fallback to local clock
+  }
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
+const getTimezoneCity = () => {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const parts = tz.split('/');
+    const rawCity = parts[parts.length - 1] || '';
+    return rawCity.replace(/_/g, ' ').trim();
+  } catch {
+    return '';
+  }
+};
+
+const GREETING_PREFS_KEY = 'truthlens_greeting_prefs';
+
+const readGreetingPrefs = () => {
+  try {
+    const raw = localStorage.getItem(GREETING_PREFS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 const QUICK_EXAMPLES = [
   {
@@ -47,6 +92,11 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('analysis');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [greetingPrefs, setGreetingPrefs] = useState(() => readGreetingPrefs());
+  const [showLocationEditor, setShowLocationEditor] = useState(false);
+  const [manualCityInput, setManualCityInput] = useState('');
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState('');
 
   const [title, setTitle] = useState('');
   const [articleText, setArticleText] = useState('');
@@ -78,6 +128,74 @@ const Dashboard = () => {
       setIsSidebarCollapsed(true);
     }
   }, []);
+
+  const saveGreetingPrefs = (prefs) => {
+    setGreetingPrefs(prefs);
+    try {
+      localStorage.setItem(GREETING_PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleRequestDeviceLocation = () => {
+    setGeoError('');
+    if (!navigator.geolocation) {
+      setGeoError('Location is not supported by this browser. You can enter your city instead.');
+      setShowLocationEditor(true);
+      return;
+    }
+
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let city = getTimezoneCity();
+        let country = '';
+        try {
+          const res = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            city = data.city || data.locality || data.principalSubdivision || city;
+            country = data.countryName || '';
+          }
+        } catch {
+          // Fall back to timezone city
+        }
+        saveGreetingPrefs({
+          mode: 'enabled',
+          city,
+          country,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        });
+        setGeoLoading(false);
+        setShowLocationEditor(false);
+      },
+      () => {
+        setGeoLoading(false);
+        setGeoError('Location permission was declined. You can type your city below instead.');
+        setShowLocationEditor(true);
+      },
+      { timeout: 8000, maximumAge: 600000 }
+    );
+  };
+
+  const handleSaveManualCity = (e) => {
+    e.preventDefault();
+    const cleaned = manualCityInput.trim();
+    if (!cleaned) return;
+    saveGreetingPrefs({
+      mode: 'enabled',
+      city: cleaned,
+      country: '',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    });
+    setManualCityInput('');
+    setShowLocationEditor(false);
+    setGeoError('');
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -299,18 +417,128 @@ const Dashboard = () => {
             </button>
 
             <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pro-text">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-pro-text">
+                  {activeTab === 'analysis' ? (
+                    <>
+                      {getTimeGreeting(greetingPrefs?.timezone)}
+                      {greetingPrefs?.mode === 'enabled' && greetingPrefs.city
+                        ? ` from ${greetingPrefs.city}`
+                        : ''}
+                      ,{' '}
+                      <span className="font-black text-pro-blue uppercase">
+                        {user?.username || 'Reader'}
+                      </span>
+                    </>
+                  ) : (
+                    'Saved Check History'
+                  )}
+                </h1>
+                {activeTab === 'analysis' && greetingPrefs?.mode === 'enabled' && greetingPrefs.city && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setManualCityInput(greetingPrefs.city || '');
+                      setShowLocationEditor((prev) => !prev);
+                    }}
+                    title="Change or turn off personalized location greeting"
+                    className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pro-card border border-pro-border hover:border-pro-blue/50 text-xs font-semibold text-pro-sub hover:text-pro-text transition-colors cursor-pointer"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-pro-blue shrink-0" />
+                    <span>
+                      {[greetingPrefs.city, greetingPrefs.country].filter(Boolean).join(', ')}
+                    </span>
+                  </button>
+                )}
+              </div>
+              <p className="text-pro-sub text-sm sm:text-base mt-1.5">
                 {activeTab === 'analysis'
-                  ? 'Fact-Check Workbench'
-                  : 'Saved Check History'}
-              </h1>
-              <p className="text-pro-sub text-sm sm:text-base mt-1">
-                {activeTab === 'analysis'
-                  ? `Welcome, ${user?.username || 'Reader'} — verify any news headline or screenshot against live reporting.`
+                  ? 'Fact-Check Workbench — verify any news headline or screenshot against live reporting.'
                   : 'Select any past check below to re-run or inspect it.'}
               </p>
             </div>
           </header>
+
+          {/* Ask User for Personalized Local Greeting */}
+          {activeTab === 'analysis' && (greetingPrefs === null || showLocationEditor) && (
+            <div className="pro-card bg-pro-surface p-4 sm:p-5 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-pro-blue/10 text-pro-blue flex items-center justify-center shrink-0 mt-0.5">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-pro-text">
+                      Personalize your greeting with your local location?
+                    </p>
+                    <p className="text-xs text-pro-sub mt-0.5">
+                      Show your city and local time-of-day greeting on this device only.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleRequestDeviceLocation}
+                    disabled={geoLoading}
+                    className="btn-pro-accent !min-h-[44px] !px-4 text-xs"
+                  >
+                    {geoLoading ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Detecting...</span>
+                      </>
+                    ) : (
+                      <span>Use my location</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLocationEditor((prev) => !prev)}
+                    className="btn-pro-ghost !min-h-[44px] !px-3.5 text-xs"
+                  >
+                    Enter city
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveGreetingPrefs({ mode: 'off' });
+                      setShowLocationEditor(false);
+                      setGeoError('');
+                    }}
+                    className="min-h-[44px] px-3 rounded-xl text-xs font-semibold text-pro-sub hover:text-pro-text hover:bg-pro-card transition-colors cursor-pointer"
+                  >
+                    No thanks
+                  </button>
+                </div>
+              </div>
+
+              {geoError && (
+                <p className="text-xs font-medium text-tech-rose">{geoError}</p>
+              )}
+
+              {showLocationEditor && (
+                <form onSubmit={handleSaveManualCity} className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={manualCityInput}
+                    onChange={(e) => setManualCityInput(e.target.value)}
+                    placeholder="Enter your city (e.g. Kathmandu, London, Pokhara)..."
+                    className="input-pro !min-h-[44px] text-sm flex-1"
+                    maxLength={60}
+                  />
+                  <button
+                    type="submit"
+                    disabled={!manualCityInput.trim()}
+                    className="btn-pro !min-h-[44px] !px-4 text-xs shrink-0"
+                  >
+                    Save city
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
 
           <AnimatePresence mode="wait">
             {activeTab === 'analysis' ? (

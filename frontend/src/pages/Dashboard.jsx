@@ -36,17 +36,17 @@ const getTimeGreeting = (timeZone) => {
     }).format(new Date());
     const hour = parseInt(hourStr, 10);
     if (!Number.isNaN(hour)) {
-      if (hour < 12) return 'Good morning';
-      if (hour < 17) return 'Good afternoon';
-      return 'Good evening';
+      if (hour < 12) return 'Good Morning';
+      if (hour < 17) return 'Good Afternoon';
+      return 'Good Evening';
     }
   } catch {
     // Fallback to local clock
   }
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'Good Morning';
+  if (hour < 17) return 'Good Afternoon';
+  return 'Good Evening';
 };
 
 const getTimezoneCity = () => {
@@ -569,11 +569,10 @@ const Dashboard = () => {
                       role="tab"
                       aria-selected={inputMode === 'text'}
                       onClick={() => handleModeSwitch('text')}
-                      className={`relative min-h-[56px] px-4 py-3 flex items-center justify-center sm:justify-start gap-3 text-left transition-colors cursor-pointer ${
-                        inputMode === 'text'
+                      className={`relative min-h-[56px] px-4 py-3 flex items-center justify-center sm:justify-start gap-3 text-left transition-colors cursor-pointer ${inputMode === 'text'
                           ? 'bg-pro-surface text-pro-text'
                           : 'text-pro-sub hover:text-pro-text hover:bg-pro-surface/50'
-                      }`}
+                        }`}
                     >
                       {inputMode === 'text' && (
                         <motion.div
@@ -583,11 +582,10 @@ const Dashboard = () => {
                         />
                       )}
                       <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                          inputMode === 'text'
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${inputMode === 'text'
                             ? 'bg-pro-text text-pro-bg'
                             : 'bg-pro-card text-pro-sub'
-                        }`}
+                          }`}
                       >
                         <FileText className="w-4 h-4" />
                       </div>
@@ -606,11 +604,10 @@ const Dashboard = () => {
                       role="tab"
                       aria-selected={inputMode === 'image'}
                       onClick={() => handleModeSwitch('image')}
-                      className={`relative min-h-[56px] px-4 py-3 flex items-center justify-center sm:justify-start gap-3 text-left transition-colors cursor-pointer ${
-                        inputMode === 'image'
+                      className={`relative min-h-[56px] px-4 py-3 flex items-center justify-center sm:justify-start gap-3 text-left transition-colors cursor-pointer ${inputMode === 'image'
                           ? 'bg-pro-surface text-pro-text'
                           : 'text-pro-sub hover:text-pro-text hover:bg-pro-surface/50'
-                      }`}
+                        }`}
                     >
                       {inputMode === 'image' && (
                         <motion.div
@@ -620,11 +617,10 @@ const Dashboard = () => {
                         />
                       )}
                       <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                          inputMode === 'image'
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${inputMode === 'image'
                             ? 'bg-pro-text text-pro-bg'
                             : 'bg-pro-card text-pro-sub'
-                        }`}
+                          }`}
                       >
                         <ImageIcon className="w-4 h-4" />
                       </div>
@@ -814,11 +810,10 @@ const Dashboard = () => {
                               const dropped = e.dataTransfer.files?.[0];
                               if (dropped) processImageFile(dropped);
                             }}
-                            className={`border-2 border-dashed rounded-2xl p-8 sm:p-14 text-center cursor-pointer transition-all ${
-                              isDragging
+                            className={`border-2 border-dashed rounded-2xl p-8 sm:p-14 text-center cursor-pointer transition-all ${isDragging
                                 ? 'border-pro-blue bg-pro-blue/10'
                                 : 'border-pro-border hover:border-pro-blue/50 hover:bg-pro-card/40'
-                            }`}
+                              }`}
                           >
                             <div className="w-12 h-12 rounded-2xl bg-pro-blue/10 text-pro-blue flex items-center justify-center mx-auto mb-4">
                               <Upload className="w-6 h-6" />
@@ -994,9 +989,8 @@ const Dashboard = () => {
                             </p>
                             <div className="flex items-center gap-2.5 text-xs">
                               <span
-                                className={`font-semibold ${
-                                  item.is_fake ? 'text-tech-rose' : 'text-tech-lime'
-                                }`}
+                                className={`font-semibold ${item.is_fake ? 'text-tech-rose' : 'text-tech-lime'
+                                  }`}
                               >
                                 {item.prediction}
                               </span>
